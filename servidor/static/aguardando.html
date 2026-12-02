@@ -11,7 +11,8 @@
         <div class="card centro">
             <div class="spinner" id="spinner"></div>
             <h2 id="titulo">Confirme no terminal</h2>
-            <p id="msg" class="subtitulo">Siga as etapas no dispositivo.</p>
+            <p id="msg" class="subtitulo">Confira a origem no ESP32 e pressione # para iniciar as etapas.</p>
+            <p id="origem" class="subtitulo"></p>
             <a href="./login.html" class="btn" id="voltar" hidden>Voltar ao login</a>
         </div>
     </div>
@@ -37,7 +38,16 @@
         async function verificar() {
             try {
                 const r = await fetch(`/api/login/${id}/status`);
-                const { status } = await r.json();
+                if (!r.ok) {
+                    finalizar("Acesso não liberado", r.status === 403
+                        ? "Este pedido pertence a outro navegador ou o prazo terminou."
+                        : "Não foi possível consultar o pedido.");
+                    return;
+                }
+                const { status, tipo, origem } = await r.json();
+                if (tipo === "config") document.getElementById("titulo").textContent = "Confirme a mudança de etapas";
+                if (origem) document.getElementById("origem").textContent =
+                    `Origem: ${origem.ip || "indisponível"} • ${origem.localizacao || "indisponível"}. Localização por IP é aproximada.`;
 
                 if (status === "aprovado") {
                     location.replace("./configuracoes.html");

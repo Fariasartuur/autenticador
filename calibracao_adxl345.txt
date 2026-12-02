@@ -1,0 +1,21 @@
+Calibracao da montagem medida na montagem de referencia
+
+SWAP_XY = false
+SIGN_X = -1
+SIGN_Y = -1
+ADXL_Z_SIGN = -1 (macro #define)
+ZERO_ROLL = -0.445f
+ZERO_PITCH = 2.307f
+
+Neutro: 40 amostras, Z aproximadamente -10,5 m/s2.
+Esquerda: medias X=5,520; Y=-2,227; Z=-8,651 m/s2.
+Frente: medias X=0,136; Y=4,630; Z=-9,129 m/s2.
+
+O firmware anterior descartava todas as amostras com Z negativo.
+Os sinais acima adaptam o detector a esta orientacao fisica.
+Nao foram alterados os limiares, as credenciais ou a sequencia cadastrada.
+
+Firmware da montagem de referencia gravado e verificado por USB.
+Se mudar a posicao do modulo no conjunto, recalibre a orientacao.
+O assistente configurar.py original restaura a orientacao padrao: depois de
+recriar a configuracao, preserve/reaplique estes ajustes antes de gravar.
