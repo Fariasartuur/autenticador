@@ -33,14 +33,19 @@ def gerar_nonce() -> str:
 
 def carregar_chave_terminal(caminho: str = "terminal_pub.pem"):
     with open(caminho, "rb") as f:
-        return serialization.load_pem_public_key(f.read())
+        key = serialization.load_pem_public_key(f.read())
+        if not isinstance(key, ec.EllipticCurvePublicKey) or not isinstance(key.curve, ec.SECP256R1):
+            raise ValueError("A chave do terminal deve ser ECDSA P-256")
+        return key
 
 def montar_mensagem(pedido_id: str, nonce: str, decisao: str, etapas: list[str]) -> bytes:
     return f"{pedido_id}|{nonce}|{decisao}|{','.join(etapas)}".encode()
 
 def verificar_assinatura(chave, mensagem: bytes, assinatura_b64: str) -> bool:
     try:
-        assinatura = base64.b64decode(assinatura_b64)
+        if not isinstance(assinatura_b64, str) or len(assinatura_b64) > 256:
+            return False
+        assinatura = base64.b64decode(assinatura_b64, validate=True)
         chave.verify(assinatura, mensagem, ec.ECDSA(hashes.SHA256()))
         return True
     except (InvalidSignature, ValueError):

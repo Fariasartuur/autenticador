@@ -1,6 +1,26 @@
-terminal_priv.pem
 .venv/
 __pycache__/
+.pytest_cache/
 *.db
+*.db-*
 key.pem
 cert.pem
+terminal_priv.pem
+firmware/include/autenticador_config.h
+firmware/.pio/
+.platformio-core/
+*.bin
+ACESSO-PRIVADO.txt
+tools/cloudflared.exe
+.tunel.pid
+tunel*.log
+
+# Arquivos particulares e artefatos locais
+*.pem
+*.elf
+*.map
+*.log
+.env
+.env.*
+!.env.example
+backups/

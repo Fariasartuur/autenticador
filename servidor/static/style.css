@@ -133,6 +133,9 @@ input:focus {
     transform: scale(0.98);
 }
 
+.btn:disabled { opacity: 0.55; cursor: wait; }
+#bloqueios { padding-left: 20px; overflow-wrap: anywhere; }
+
 .btn-secundario {
     color: var(--primaria);
     background: transparent;

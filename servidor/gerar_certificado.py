@@ -41,6 +41,10 @@ def montar_nomes(extras: list[str]) -> list[x509.GeneralName]:
     for nome in sorted(nomes):
         try:
             resultado.append(x509.IPAddress(ipaddress.ip_address(nome)))
+            # Mbed TLS 2.x (Arduino-ESP32 2.0.17) compara o hostname apenas
+            # com SAN dNSName. Mantenha tambem iPAddress para navegador/Python.
+            # O mesmo endereco exato e validado em ambos os clientes.
+            resultado.append(x509.DNSName(nome))
         except ValueError:
             resultado.append(x509.DNSName(nome))
     return resultado
@@ -57,7 +61,7 @@ def main():
         .issuer_name(sujeito)                      # autoassinado: emissor = sujeito
         .public_key(chave.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(agora)
+        .not_valid_before(agora - datetime.timedelta(minutes=5))
         .not_valid_after(agora + datetime.timedelta(days=VALIDADE_DIAS))
         .add_extension(x509.SubjectAlternativeName(nomes), critical=False)
         .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
@@ -75,7 +79,7 @@ def main():
     for n in nomes:
         print(f"  - {n.value}")
     print("\nRode o servidor com:")
-    print("  uvicorn main:app --reload --host 0.0.0.0 --ssl-keyfile key.pem --ssl-certfile cert.pem")
+    print("  uvicorn main:app --host 0.0.0.0 --workers 1 --ws-max-size 4096 --ssl-keyfile key.pem --ssl-certfile cert.pem")
 
 if __name__ == "__main__":
     main()

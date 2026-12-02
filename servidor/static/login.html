@@ -40,7 +40,8 @@
 
         if (!r.ok) {
           document.getElementById("msg").textContent =
-            resposta.detail ?? "Não foi possível entrar.";
+            (resposta.detail ?? "Não foi possível entrar.") + (resposta.bloqueado_ate ?
+                ` Liberação prevista: ${new Date(resposta.bloqueado_ate*1000).toLocaleString("pt-BR")}.` : "");
           return;
         }
         location.replace(`./aguardando.html?id=${resposta.pedido_id}`);

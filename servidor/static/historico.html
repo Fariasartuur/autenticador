@@ -16,13 +16,16 @@
             <div class="tabela-wrap">
                 <table class="tabela">
                     <thead>
-                        <tr><th>Quando</th><th>Evento</th><th>Detalhe</th></tr>
+                        <tr><th>Quando</th><th>Evento</th><th>IP de origem</th><th>Localização aproximada</th><th>Detalhe</th><th>Navegador informado</th></tr>
                     </thead>
                     <tbody id="linhas"></tbody>
                 </table>
             </div>
             <p id="vazio" class="vazio" hidden>Nenhum evento ainda.</p>
 
+            <h3>IPs bloqueados</h3>
+            <p class="subtitulo">5 recusas consecutivas, com até 5 minutos entre elas: bloqueio por 1 hora. Uma aprovação reinicia a contagem. IPs compartilhados afetam todos os clientes daquele endereço.</p>
+            <ul id="bloqueios"></ul>
             <a href="./configuracoes.html" class="btn btn-secundario">Voltar</a>
         </div>
     </div>
@@ -30,6 +33,8 @@
     <script>
         // nomes legíveis para cada tipo de evento gravado pelo servidor
         const nomes = {
+            ip_bloqueado: "IP bloqueado por 1 hora",
+            falha_etapa:           "Credencial incorreta no terminal",
             pedido_criado:         "Pedido enviado ao terminal",
             aprovado:              "Aprovado no terminal",
             negado:                "Negado no terminal",
@@ -57,13 +62,27 @@
                 for (const texto of [
                     new Date(ev.criado_em * 1000).toLocaleString("pt-BR"),
                     nomes[ev.tipo] ?? ev.tipo,
+                    ev.origem_ip ?? "—",
+                    ev.localizacao ? `${ev.localizacao} (${ev.geo_fonte || ""})` : "—",
                     ev.detalhe ?? "",
+                    ev.user_agent ?? "—",
                 ]) {
                     const td = document.createElement("td");
                     td.textContent = texto;   // textContent evita injetar HTML
                     tr.appendChild(td);
                 }
                 tbody.appendChild(tr);
+            }
+            const response = await fetch("/api/bloqueios");
+            if (response.ok) {
+                const { bloqueios } = await response.json();
+                const list = document.getElementById("bloqueios");
+                if (!bloqueios.length) list.textContent = "Nenhum bloqueio ativo.";
+                for (const item of bloqueios) {
+                    const li=document.createElement("li");
+                    li.textContent=`${item.ip} — até ${new Date(item.ate*1000).toLocaleString("pt-BR")}`;
+                    list.appendChild(li);
+                }
             }
         }
 

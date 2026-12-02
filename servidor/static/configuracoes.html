@@ -10,14 +10,15 @@
     <div class="container">
         <form id="form-config" class="card">
             <h2>Etapas exigidas no login</h2>
-            <p class="subtitulo">Escolha o que será pedido no terminal para entrar na sua conta.</p>
+            <p class="subtitulo">Escolha de uma a três etapas para os próximos logins. Para salvar a mudança, confirme as três credenciais no ESP32.</p>
 
             <div id="etapas" class="etapas"></div>
 
             <p id="msg" class="msg"></p>
 
             <div class="acoes">
-                <button class="btn">Salvar</button>
+                <button class="btn" id="salvar" disabled>Confirmar mudança no ESP32</button>
+
                 <div class="acoes-linha">
                     <button type="button" class="btn btn-secundario" id="historico">Histórico</button>
                     <button type="button" class="btn btn-perigo" id="sair">Sair</button>
@@ -38,7 +39,7 @@
             div.innerHTML = "";
 
             for (const [chave, info] of Object.entries(etapas)) {
-                const obrigatoria = chave === "cartao";
+                const obrigatoria = false;
                 const label = document.createElement("label");
                 label.className = "etapa";
                 label.innerHTML = `
@@ -50,6 +51,7 @@
                 `;
                 div.appendChild(label);
             }
+            document.getElementById("salvar").disabled = false;
         }
 
         document.getElementById("form-config").onsubmit = async (e) => {
@@ -57,13 +59,24 @@
             const marcadas = [...document.querySelectorAll("#etapas input:checked")]
                 .map(i => i.name);
 
-            const r = await fetch("/api/configuracoes", {
+            if (!marcadas.length) {
+                document.getElementById("msg").textContent = "Selecione pelo menos uma etapa.";
+                return;
+            }
+            document.getElementById("salvar").disabled = true;
+            let r;
+            try { r = await fetch("/api/configuracoes", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ etapas: marcadas }),
-            });
+            }); } catch {
+                document.getElementById("msg").textContent = "Servidor indisponível.";
+                document.getElementById("salvar").disabled = false;
+                return;
+            }
 
             if (!r.ok) {
+                document.getElementById("salvar").disabled = false;
                 const { detail } = await r.json();
                 document.getElementById("msg").textContent = detail ?? "Não foi possível salvar.";
                 return;
